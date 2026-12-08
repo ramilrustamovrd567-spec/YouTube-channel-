@@ -4,7 +4,8 @@ tracked on the shirt (so it bends/turns with the body), clipped to the shirt mas
 shirt's own shading and texture. Usage: python3 number7.py IN.mp4 OUT.mp4 [debug.png]"""
 import sys, subprocess, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
-IB = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
+import os
+IB = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "fonts_Anton.ttf")   # condensed, football-kit style
 INK = np.array([24, 22, 22], np.float32)   # BGR near-black
 def shirt_mask(fr):
     hsv = cv2.cvtColor(fr, cv2.COLOR_BGR2HSV)
@@ -23,8 +24,8 @@ while True:
 m0, (x, y, w, h) = shirt_mask(frames[0])
 cols = np.where(m0[y:y + int(h * .4)].sum(0) > 0)[0]; sx0, sx1 = cols.min(), cols.max()   # shirt columns at frame 0
 sw = sx1 - sx0; cx = (sx0 + sx1) / 2; cy = y + sw * .62
-dec = Image.new("L", (W, H)); ImageDraw.Draw(dec).text((cx, cy), "7", font=ImageFont.truetype(IB, int(sw * .42)), fill=255, anchor="mm")
-dec = cv2.GaussianBlur(np.asarray(dec).astype(np.float32) / 255, (0, 0), .8)
+dec = Image.new("L", (W, H)); ImageDraw.Draw(dec).text((cx, cy), "7", font=ImageFont.truetype(IB, int(sw * .36)), fill=255, anchor="mm")
+dec = cv2.GaussianBlur(np.asarray(dec).astype(np.float32) / 255, (0, 0), 1.3)   # same softness as the clip
 g0 = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY)
 er = cv2.erode(m0, np.ones((9, 9), np.uint8))
 pts0 = cv2.goodFeaturesToTrack(g0, 200, .005, 4, mask=er)
@@ -45,12 +46,15 @@ for k, f in enumerate(frames):
     prev_g = g
     d = cv2.warpAffine(dec, A_acc[:2], (W, H), flags=cv2.INTER_LINEAR)
     mk, _ = shirt_mask(f); mk = cv2.GaussianBlur(cv2.erode(mk, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.2)
-    a = (d * mk * .93)[..., None]
+    gf = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    gx = cv2.Sobel(cv2.GaussianBlur(gf, (0, 0), 3), cv2.CV_32F, 1, 0) / 40; gy = cv2.Sobel(cv2.GaussianBlur(gf, (0, 0), 3), cv2.CV_32F, 0, 1) / 40
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    d = cv2.remap(d, xx + gx, yy + gy, cv2.INTER_LINEAR)                       # print bends with the fabric folds
+    a = (d * mk * .9)[..., None]
     ff = f.astype(np.float32)
-    lum = cv2.GaussianBlur(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32), (0, 0), 2.5)
-    shade = np.clip(lum / (lum_ref + 1e-6), .55, 1.25)[..., None]          # folds and shadows of the fabric
-    tex = (cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32) - lum)[..., None] * .5   # fine fabric texture
-    ink = INK * shade + tex + np.clip(shade - 1, 0, 1) * 30                # slight sheen where light hits
+    noise = np.random.default_rng(k).normal(0, 4, (H, W, 1)).astype(np.float32)
+    ink = ff * .13 + noise                                                       # multiply-style print: keeps the fabric's light and texture
+    out_frames.append(np.clip(ff * (1 - a) + ink * a, 0, 255).astype(np.uint8)); continue
     out_frames.append(np.clip(ff * (1 - a) + ink * a, 0, 255).astype(np.uint8))
     if len(sys.argv) > 3 and k in (0, 60, 118): cv2.imwrite(sys.argv[3].replace(".png", f"_{k}.png"), out_frames[-1])
 p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
