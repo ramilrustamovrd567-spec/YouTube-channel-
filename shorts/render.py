@@ -83,8 +83,25 @@ IMGS = {}
 def img(f):
     if f not in IMGS: IMGS[f] = Image.open(f).convert("RGB").resize((1188, 2112), Image.LANCZOS)
     return IMGS[f]
+import cv2
+CAPS = {}
+def clip_frame(path, t):
+    """frame of an animated clip (Higgsfield image-to-video) at local time t, upscaled to 1080x1920"""
+    if path not in CAPS: c = cv2.VideoCapture(path); CAPS[path] = [c, -1, None, c.get(cv2.CAP_PROP_FPS) or 24, int(c.get(cv2.CAP_PROP_FRAME_COUNT))]
+    c, last, img_, fps, n = CAPS[path]; k = max(0, min(n - 1, int(t * fps)))
+    if k != last:
+        if k != last + 1: c.set(cv2.CAP_PROP_POS_FRAMES, k)
+        ok, fr_ = c.read()
+        if ok:
+            fr_ = cv2.resize(fr_, (W, H), interpolation=cv2.INTER_CUBIC); fr_ = cv2.addWeighted(fr_, 1.35, cv2.GaussianBlur(fr_, (0, 0), 2), -.35, 0)
+            img_ = Image.fromarray(cv2.cvtColor(fr_, cv2.COLOR_BGR2RGB)).convert("RGBA"); CAPS[path][2] = img_
+        CAPS[path][1] = k
+    return CAPS[path][2]
 def shot(j, t):
-    t0, f, i = TL[j]; t1 = TL[j + 1][0] if j + 1 < len(TL) else TOTAL; du = max(.8, t1 - t0)
+    t0, f, i = TL[j]
+    anim = f.replace("/hd/", "/anim/").replace(".png", ".mp4")
+    if os.path.exists(anim): return clip_frame(anim, max(0, t - t0)).copy()
+    t1 = TL[j + 1][0] if j + 1 < len(TL) else TOTAL; du = max(.8, t1 - t0)
     k = ease((t - t0) / (du + .3)); im = img(f)
     z = (1.0 + .08 * k) if j % 2 == 0 else (1.08 - .08 * k)
     if j > 0: z *= 1 + .05 * max(0, 1 - (t - t0) / .3)
