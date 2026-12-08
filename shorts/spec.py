@@ -11,7 +11,7 @@ SHORTS = {}
 
 SHORTS["nvidia"] = dict(title=("30 DAYS FROM", "BANKRUPTCY"), accent=(118, 185, 0), lines=[
  ("In 1997, NVIDIA had 30 days of money left.", "In nineteen ninety-seven, NVIDIA had thirty days of money left.", [],
-  [(None, "close-up portrait of " + YOUNG_JEN + ", worried expression, standing in front of an almost empty open red bank vault with a few coins, dramatic red light")]),
+  [(None, "close-up of a handmade plasticine clay figurine, " + YOUNG_JEN + ", worried expression, stop-motion puppet look, standing in front of an almost empty open red bank vault with a few coins, dramatic red light")]),
  ("Their first chip flopped. Half the team was gone.", "Their first chip flopped. Half the team was gone.", [("stamp", "FLOP", "flopped"), ("stamp", "LAYOFFS", "Half")],
   [(None, "a pile of returned cardboard boxes full of green computer chips in a dark warehouse, gloomy"),
    ("Half", "a half empty clay office at night with many empty desks and chairs, two engineers left working, dim light")]),
