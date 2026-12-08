@@ -60,7 +60,7 @@ SHORTS["buldak"] = dict(title=("TOO SPICY", "TO SELL?"), accent=(230, 50, 30), l
    ("Stores", "a frowning clay supermarket manager in a shirt and tie shaking his head next to a box of red noodle packets, bright store")]),
  ("Then YouTubers start the Fire Noodle Challenge. Millions watch them cry.", "Then YouTubers start the Fire Noodle Challenge. Millions watch them cry.", [("stamp", "FIRE NOODLE CHALLENGE", "Fire"), ("big", "MILLIONS OF VIEWS", "Millions")],
   [(None, "a young clay vlogger in a colorful bedroom filming himself with a camera on a tripod and a ring light, big bowl of red noodles, excited face"),
-   ("cry", "a young clay man with watery eyes and red cheeks gulping a big glass of milk, funny face, bowl of red noodles")]),
+   ("cry", "a friendly young clay man with tears on his cheeks drinking a glass of milk at a kitchen table, bowl of noodles, warm light, natural skin tone")]),
  ("Today, Buldak has sold over ten billion packs.", "Today, Bool-dahk has sold over ten billion packs.", [("big", "10 BILLION PACKS", "ten")],
   [(None, "a gigantic pyramid of red instant noodle packets in a huge bright warehouse, tiny workers with forklifts")]),
 ])
