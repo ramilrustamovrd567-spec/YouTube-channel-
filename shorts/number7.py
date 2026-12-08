@@ -37,7 +37,7 @@ while True:
         front = np.clip((w / w0 - .74) / .18, 0, 1)                      # fades out as he turns sideways
         if front > .05:
             sz = int(w0 * .5); im = Image.new("RGBA", (sz * 2, sz * 2)); d = ImageDraw.Draw(im)
-            d.text((sz, sz), "7", font=ImageFont.truetype(IB, sz), fill=(200, 30, 45, int(235 * front)), anchor="mm")
+            d.text((sz, sz), "7", font=ImageFont.truetype(IB, sz), fill=(18, 18, 22, int(240 * front)), anchor="mm")
             im = im.resize((int(im.width * (.55 + .45 * front)), im.height), Image.LANCZOS)
             base = Image.fromarray(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB)).convert("RGBA")
             cx, cy = (x0 + x1) / 2, y0 + w0 * .5
