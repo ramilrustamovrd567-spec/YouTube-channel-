@@ -77,7 +77,7 @@ SHORTS["nintendo"] = dict(title=("NINTENDO SOLD", "PLAYING CARDS?"), accent=(228
  ("Almost all of it failed.", "Almost all of it failed.", [("stamp", "FAILED", "failed")],
   [(None, "a row of closed dusty shops with shutters down, a sad clay businessman in a suit walking away in the rain")]),
  ("Then an engineer built a toy grabber arm for fun. It sold over a million.", "Then an engineer built a toy grabber arm, just for fun. It sold over a million.", [("big", "1,000,000+", "million")],
-  [(None, "a clay engineer at a workbench holding a long extending zigzag scissor toy arm grabbing a red ball, toy workshop, warm light, detailed face"),
+  [(None, "full body small clay figurine of a smiling young engineer in a white lab coat standing in a toy workshop, holding up a toy, shelves of toys behind, warm light, wide shot"),
    ("million", "a toy store with a huge stack of boxed toys and excited clay kids pointing")]),
  ("Toys led to video games, and Nintendo changed gaming forever.", "Toys led to video games... and Nintendo changed gaming forever.", [],
   [(None, "a happy clay family in a 1980s living room playing a video game on an old TV with a red and white game console, glowing screen")]),
