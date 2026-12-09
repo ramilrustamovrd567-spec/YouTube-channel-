@@ -34,6 +34,14 @@ bdg = cv2.GaussianBlur(bdg, (0, 0), 1.0)
 g0 = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY)
 er = cv2.erode(m0, np.ones((9, 9), np.uint8))
 pts0 = cv2.goodFeaturesToTrack(g0, 200, .005, 4, mask=er)
+KIT = os.environ.get("KIT"); kit = []
+if KIT:
+    kc = cv2.VideoCapture(KIT)
+    while True:
+        ok, kf = kc.read()
+        if not ok: break
+        kit.append(kf)
+WHITE = os.environ.get("INKW") == "1"; NOBADGE = os.environ.get("NOBADGE") == "1"
 A_acc = np.eye(3); prev_g = g0; prev_pts = pts0; out_frames = []
 lum_ref = cv2.GaussianBlur(g0.astype(np.float32), (0, 0), 3)[m0 > 0].mean()
 for k, f in enumerate(frames):
@@ -56,12 +64,12 @@ for k, f in enumerate(frames):
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     d = cv2.remap(d, xx + gx, yy + gy, cv2.INTER_LINEAR)                       # print bends with the fabric folds
     a = (d * mk * .9)[..., None]
-    ff = f.astype(np.float32)
+    ff = (kit[k] if kit else f).astype(np.float32)
     noise = np.random.default_rng(k).normal(0, 4, (H, W, 1)).astype(np.float32)
     bw_ = cv2.remap(cv2.warpAffine(bdg, A_acc[:2], (W, H), flags=cv2.INTER_LINEAR), xx + gx, yy + gy, cv2.INTER_LINEAR)
     ba = (bw_[..., 3] * mk * .95)[..., None]; shade_ = np.clip(cv2.GaussianBlur(gf, (0, 0), 2.5) / (lum_ref + 1e-6), .55, 1.2)[..., None]
-    ff = ff * (1 - ba) + np.clip(bw_[..., :3] * 255 * shade_ + noise, 0, 255) * ba
-    ink = ff * .13 + noise                                                       # multiply-style print: keeps the fabric's light and texture
+    if not NOBADGE: ff = ff * (1 - ba) + np.clip(bw_[..., :3] * 255 * shade_ + noise, 0, 255) * ba
+    ink = (np.clip(242 * shade_ + noise, 0, 255) if WHITE else ff * .13 + noise)                                                      # multiply-style print: keeps the fabric's light and texture
     out_frames.append(np.clip(ff * (1 - a) + ink * a, 0, 255).astype(np.uint8)); continue
     out_frames.append(np.clip(ff * (1 - a) + ink * a, 0, 255).astype(np.uint8))
     if len(sys.argv) > 3 and k in (0, 60, 118): cv2.imwrite(sys.argv[3].replace(".png", f"_{k}.png"), out_frames[-1])
