@@ -26,6 +26,11 @@ cols = np.where(m0[y:y + int(h * .4)].sum(0) > 0)[0]; sx0, sx1 = cols.min(), col
 sw = sx1 - sx0; cx = (sx0 + sx1) / 2; cy = y + sw * .62
 dec = Image.new("L", (W, H)); ImageDraw.Draw(dec).text((cx, cy), "7", font=ImageFont.truetype(IB, int(sw * .36)), fill=255, anchor="mm")
 dec = cv2.GaussianBlur(np.asarray(dec).astype(np.float32) / 255, (0, 0), 1.3)   # same softness as the clip
+sys.path.insert(0, os.path.dirname(os.path.abspath(sys.argv[0]))); from badge import crest
+bsz = int(sw * .17); cr = crest(bsz); bx, by = int(cx + sw * .2 - bsz / 2), int(y + sw * .14)      # wearer's left chest
+bdg = np.zeros((H, W, 4), np.float32); ca = np.asarray(cr).astype(np.float32) / 255
+bdg[by:by + ca.shape[0], bx:bx + ca.shape[1]] = ca; bdg[..., :3] = bdg[..., 2::-1].copy()          # RGBA -> BGRA
+bdg = cv2.GaussianBlur(bdg, (0, 0), 1.0)
 g0 = cv2.cvtColor(frames[0], cv2.COLOR_BGR2GRAY)
 er = cv2.erode(m0, np.ones((9, 9), np.uint8))
 pts0 = cv2.goodFeaturesToTrack(g0, 200, .005, 4, mask=er)
@@ -53,6 +58,9 @@ for k, f in enumerate(frames):
     a = (d * mk * .9)[..., None]
     ff = f.astype(np.float32)
     noise = np.random.default_rng(k).normal(0, 4, (H, W, 1)).astype(np.float32)
+    bw_ = cv2.remap(cv2.warpAffine(bdg, A_acc[:2], (W, H), flags=cv2.INTER_LINEAR), xx + gx, yy + gy, cv2.INTER_LINEAR)
+    ba = (bw_[..., 3] * mk * .95)[..., None]; shade_ = np.clip(cv2.GaussianBlur(gf, (0, 0), 2.5) / (lum_ref + 1e-6), .55, 1.2)[..., None]
+    ff = ff * (1 - ba) + np.clip(bw_[..., :3] * 255 * shade_ + noise, 0, 255) * ba
     ink = ff * .13 + noise                                                       # multiply-style print: keeps the fabric's light and texture
     out_frames.append(np.clip(ff * (1 - a) + ink * a, 0, 255).astype(np.uint8)); continue
     out_frames.append(np.clip(ff * (1 - a) + ink * a, 0, 255).astype(np.uint8))
